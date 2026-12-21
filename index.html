@@ -1,1 +1,52 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081321"><link rel="manifest" href="manifest.json">
+<title>AI Magic Trading</title>
+<style>
+:root{--bg:#081321;--panel:#102237;--muted:#9bb0c4;--green:#19c995;--red:#ff657a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f8fc;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:18px 18px 12px;display:flex;align-items:center;justify-content:space-between}h1{font-size:20px;margin:0;letter-spacing:1px}.tag{font-size:11px;background:#163e38;color:#70e7c1;padding:5px 9px;border-radius:20px}
+main{padding:0 14px 90px;max-width:620px;margin:auto}.card{background:var(--panel);border:1px solid #20364c;border-radius:17px;padding:16px;margin:12px 0}
+.muted{color:var(--muted);font-size:12px}.balance{font-size:30px;font-weight:750;margin:8px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+button,input,select{font:inherit;border-radius:11px;border:1px solid #29445c;padding:12px;background:#0b1b2d;color:#fff}button{cursor:pointer;font-weight:700}button:disabled{opacity:.4}.primary{background:var(--green);border:0;color:#052017}.sell{background:var(--red);border:0;color:#28060d}.outline{background:transparent}.wide{width:100%}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.price{font-size:25px;font-weight:700;margin:8px 0}.positive{color:#62e2b8}.negative{color:#ff8191}canvas{width:100%;height:180px;display:block}.tabs{position:fixed;bottom:0;left:0;right:0;background:#0c1b2b;border-top:1px solid #233a50;display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:3}.tabs button{border:0;background:transparent;color:#a9bdcf;padding:8px 5px;font-size:12px}.tabs button.active{color:#63e3bb}.hidden{display:none}.field{display:block;width:100%;margin:8px 0}.notice{font-size:12px;color:#b8cad9;line-height:1.5}.tx{padding:10px 0;border-bottom:1px solid #294056}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#1c3449;color:#c8d7e4}
+</style>
+</head>
+<body>
+<header><div><h1>✦ AI MAGIC TRADING</h1><div class="muted">FOREX • MOBILE DEMO</div></div><span class="tag">DEMO MODE</span></header>
+<main>
+<section id="dashboard">
+ <div class="card"><div class="row"><span class="muted">DEMO WALLET BALANCE</span><span>◈</span></div><div class="balance" id="balance">$10,000.00</div><div class="muted">Simulated funds only — no real deposits</div></div>
+ <div class="card"><div class="row"><b>Market watch</b><span class="pill">Illustrative prices</span></div>
+ <div class="row tx"><span>EUR / USD</span><b>1.08425 <span class="positive">+0.24%</span></b></div>
+ <div class="row tx"><span>GBP / USD</span><b>1.27140 <span class="positive">+0.11%</span></b></div>
+ <div class="row tx"><span>USD / JPY</span><b>149.820 <span class="negative">−0.08%</span></b></div>
+ </div>
+ <div class="card"><b>Account access</b><p class="muted">Register with your mobile number in this local demo.</p><input id="phone" class="field" placeholder="+92 3XX XXXXXXX" inputmode="tel"><button class="primary wide" onclick="sendDemoOtp()">Continue with demo OTP</button><div id="otpArea" class="hidden"><input id="otp" class="field" placeholder="Enter demo code 123456" inputmode="numeric"><button class="wide primary" onclick="verifyOtp()">Verify</button></div><div id="authMsg" class="muted"></div></div>
+</section>
+<section id="trade" class="hidden">
+ <div class="card"><div class="row"><b>Forex trading terminal</b><select id="pair"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option></select></div><div class="price" id="quote">1.08425</div><div class="muted">Illustrative chart • Not live market data</div><canvas id="chart" width="600" height="260"></canvas><div class="row"><label class="muted">Chart speed</label><select id="speed"><option>1 minute</option><option>5 minutes</option><option>15 minutes</option><option>1 hour</option></select></div><label class="muted">Demo order size (USD)</label><input id="amount" class="field" type="number" min="1" value="100"><div class="grid"><button class="primary" onclick="order('BUY')">BUY</button><button class="sell" onclick="order('SELL')">SELL</button></div><p class="notice">Orders are recorded locally for demonstration. No broker or exchange is connected.</p></div>
+</section>
+<section id="wallet" class="hidden"><div class="card"><b>Wallet</b><div class="balance" id="walletBalance">$10,000.00</div><p class="muted">Real deposits and withdrawals are not enabled in this prototype.</p><input class="field" id="withdrawAmount" type="number" placeholder="Withdrawal amount (demo)"><button class="wide outline" onclick="withdraw()">Request demo withdrawal</button><div id="walletMsg" class="notice"></div></div></section>
+<section id="history" class="hidden"><div class="card"><b>Transaction details</b><div id="transactions" class="muted" style="margin-top:12px">No transactions yet.</div></div></section>
+<section id="security" class="hidden"><div class="card"><b>Security settings</b><div class="row tx"><span>Two-factor authentication</span><span class="pill">UI preview</span></div><p class="notice">Production 2FA must be implemented on a secure server using authenticator-app or verified SMS challenges. This switch is not real security.</p><button class="wide outline" onclick="alert('Demo only. Server-side 2FA is not configured.')">Configure 2FA</button></div></section>
+<div class="card notice">Risk notice: Forex and leveraged products are high risk. This prototype does not execute trades, quote live prices, hold funds, verify identity, or transfer money. Connect only to a properly authorized broker and compliant payment provider after legal review.</div>
+</main>
+<nav class="tabs"><button class="active" data-page="dashboard">⌂<br>Home</button><button data-page="trade">↗<br>Trade</button><button data-page="wallet">◈<br>Wallet</button><button data-page="history">≡<br>History</button><button data-page="security">⛨<br>Security</button></nav>
+<script>
+let balance=10000,txs=[];
+function money(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function refresh(){document.getElementById('balance').textContent=money(balance);document.getElementById('walletBalance').textContent=money(balance)}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(b.dataset.page).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b))}));
+function sendDemoOtp(){let p=document.getElementById('phone').value.trim();if(p.length<8){document.getElementById('authMsg').textContent='Enter a valid mobile number.';return}document.getElementById('otpArea').classList.remove('hidden');document.getElementById('authMsg').textContent='Demo only: no SMS sent. Use code 123456.'}
+function verifyOtp(){document.getElementById('authMsg').textContent=document.getElementById('otp').value==='123456'?'Demo registration successful.':'Incorrect demo code.'}
+function order(side){let a=Number(document.getElementById('amount').value);if(!Number.isFinite(a)||a<=0){alert('Enter a valid order size.');return}let pair=document.getElementById('pair').value;txs.unshift({side,a,pair,time:new Date().toLocaleString()});renderTx();alert(side+' demo order recorded. No real trade was placed.')}
+function renderTx(){document.getElementById('transactions').innerHTML=txs.length?txs.map(t=>`<div class="tx"><div class="row"><b>${t.side} ${t.pair}</b><b>${money(t.a)}</b></div><div class="muted">${t.time} • DEMO</div></div>`).join(''):'No transactions yet.'}
+function withdraw(){let a=Number(document.getElementById('withdrawAmount').value);document.getElementById('walletMsg').textContent=a>0&&a<=balance?'Demo request noted only. No funds were transferred.':'Enter an amount within the demo balance.'}
+const c=document.getElementById('chart'),ctx=c.getContext('2d');let vals=Array.from({length:45},(_,i)=>130+Math.sin(i*.6)*28+Math.cos(i*.19)*20+i*.5);
+function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#263e54';ctx.lineWidth=1;for(let y=30;y<260;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(600,y);ctx.stroke()}ctx.strokeStyle='#19c995';ctx.lineWidth=4;ctx.beginPath();vals.forEach((v,i)=>{let x=i*600/(vals.length-1),y=230-v;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});ctx.stroke()}draw();
+document.getElementById('pair').addEventListener('change',e=>{document.getElementById('quote').textContent={'EUR/USD':'1.08425','GBP/USD':'1.27140','USD/JPY':'149.820'}[e.target.value]});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
